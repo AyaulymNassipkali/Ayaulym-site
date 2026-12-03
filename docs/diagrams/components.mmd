@@ -1,0 +1,32 @@
+classDiagram
+    class HtmlPage {
+        data-i18n keys
+        header with language switcher
+        main content
+        footer with privacy link
+    }
+    class AppJs {
+        chooseInitialLanguage()
+        applyLanguage(lang)
+        setLanguage(lang)
+        menu toggle
+        reveal animation
+        photo fallback
+    }
+    class I18nJs {
+        en dictionary
+        ru dictionary
+        kk dictionary
+    }
+    class StyleCss {
+        design tokens
+        responsive layout
+        reduced motion rules
+    }
+    class BrowserStorage {
+        lang
+    }
+    HtmlPage --> AppJs : loads
+    HtmlPage --> StyleCss : styled by
+    AppJs --> I18nJs : reads texts
+    AppJs --> BrowserStorage : saves language

@@ -1,0 +1,8 @@
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
+
+# Step for later: remove the "#" at the start of the 3 lines below ONLY AFTER
+# https://your-subdomain opens correctly. They force visitors to the HTTPS version.
+#RewriteEngine On
+#RewriteCond %{HTTPS} off
+#RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
