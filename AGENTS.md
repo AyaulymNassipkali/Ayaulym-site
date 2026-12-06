@@ -19,6 +19,9 @@ Only requirements listed in `docs/T1_Requirements.md` are in scope.
 - Mobile first; no horizontal scroll from 360 px to 1920 px.
 - Colors only through CSS variables in `:root`; text contrast at least 4.5:1.
 - Respect `prefers-reduced-motion`.
+- Layout: sidebar + 12-column bento grid (`.bento`, `.s3`-`.s12`, `.half` for tablet). Gradient cards (`.g-pink`, `.g-violet`) use white text; `.g-peach` uses dark text.
+- Key numbers use `<span class="dm" data-dm="20">` (dot-matrix SVG, drawn by `js/app.js`). Only show numbers that are true facts from `docs/T2_Content_Privacy_Ethics.md`.
+- Icons are inline SVG; never add icon fonts or external libraries.
 - External links use `rel="noopener noreferrer"`.
 - Do not invent facts about the owner. Use only content from `docs/T2_Content_Privacy_Ethics.md`.
 

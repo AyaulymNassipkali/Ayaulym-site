@@ -1,4 +1,4 @@
-/* Language switching, mobile menu, scroll animations, photo fallback.
+/* Language switching, mobile menu, dot-matrix numerals, scroll animations, photo fallback.
    Requires js/i18n.js (window.I18N). No external libraries. */
 (function () {
   'use strict';
@@ -20,7 +20,7 @@
   }
 
   function fromUrl() {
-    var m = /[?&]lang=(kk|ru|en)(&|$)/.exec(location.search);
+    var m = /[?&]lang=(kk|ru|en)(&|$|#)/.exec(location.search + location.hash);
     return m ? m[1] : null;
   }
 
@@ -40,6 +40,14 @@
     var table = dict[lang] || {};
     if (table[key] !== undefined) { return table[key]; }
     return (dict.en || {})[key] || '';
+  }
+
+  /* Adds ?lang=xx to an internal link while keeping any #fragment */
+  function withLang(base, lang) {
+    var parts = base.split('#');
+    var path = parts[0];
+    var hash = parts.length > 1 ? '#' + parts.slice(1).join('#') : '';
+    return path + (path.indexOf('?') > -1 ? '&' : '?') + 'lang=' + lang + hash;
   }
 
   function applyLanguage(lang) {
@@ -78,7 +86,7 @@
         base = a.getAttribute('href');
         a.setAttribute('data-href', base);
       }
-      a.setAttribute('href', base + (base.indexOf('?') > -1 ? '&' : '?') + 'lang=' + lang);
+      a.setAttribute('href', withLang(base, lang));
     });
 
     /* Keep the address bar in sync, so the link can be shared */
@@ -104,27 +112,89 @@
 
   /* Mobile menu */
   var menuBtn = document.getElementById('menuBtn');
-  var nav = document.getElementById('nav');
-  if (menuBtn && nav) {
+  var sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
     menuBtn.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
+      var open = sidebar.classList.toggle('open');
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('open')) {
-        nav.classList.remove('open');
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
         menuBtn.setAttribute('aria-expanded', 'false');
         menuBtn.focus();
       }
     });
   }
 
+  /* Dot-matrix numerals: 5x7 glyphs drawn as SVG circles (no font, no image) */
+  var GLYPHS = {
+    '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+    '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+    '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+    '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+    '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+    '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+    '6': ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
+    '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+    '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+    '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100']
+  };
+
+  function renderDotMatrix(el) {
+    var text = String(el.getAttribute('data-dm') || '');
+    var glyphs = [];
+    for (var i = 0; i < text.length; i++) {
+      if (GLYPHS[text.charAt(i)]) { glyphs.push(GLYPHS[text.charAt(i)]); }
+    }
+    if (!glyphs.length || el.firstChild) { return; }
+
+    var PITCH = 10, RADIUS = 3.6, NS = 'http://www.w3.org/2000/svg';
+    var width = (glyphs.length * 6 - 1) * PITCH;
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + (7 * PITCH));
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.style.aspectRatio = width + ' / ' + (7 * PITCH);
+
+    var lit = 0;
+    glyphs.forEach(function (glyph, gi) {
+      for (var row = 0; row < 7; row++) {
+        for (var col = 0; col < 5; col++) {
+          var on = glyph[row].charAt(col) === '1';
+          var dot = document.createElementNS(NS, 'circle');
+          dot.setAttribute('cx', (gi * 6 + col) * PITCH + PITCH / 2);
+          dot.setAttribute('cy', row * PITCH + PITCH / 2);
+          dot.setAttribute('r', RADIUS);
+          dot.setAttribute('class', on ? 'on' : 'off');
+          if (on) { dot.style.setProperty('--i', lit++); }
+          svg.appendChild(dot);
+        }
+      }
+    });
+
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', text);
+    el.appendChild(svg);
+  }
+
+  /* Row of dots, e.g. 20 students = 20 dots (decorative, the number is also written in text) */
+  function renderDots(el) {
+    var count = parseInt(el.getAttribute('data-dots'), 10);
+    if (!count || el.firstChild) { return; }
+    el.style.setProperty('--per', el.getAttribute('data-per') || '10');
+    el.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < count; i++) { el.appendChild(document.createElement('i')); }
+  }
+
+  each('[data-dm]', renderDotMatrix);
+  each('[data-dots]', renderDots);
+
   /* Photo fallback: if assets/photo.jpg is missing, show initials instead */
   var photo = document.getElementById('photo');
   function showInitials() {
     if (!photo) { return; }
-    var holder = photo.parentNode;
-    holder.classList.add('no-photo');
+    photo.parentNode.classList.add('no-photo');
     photo.style.display = 'none';
   }
   if (photo) {
@@ -142,7 +212,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.08 });
     each('.reveal', function (el) { observer.observe(el); });
   } else {
     each('.reveal', function (el) { el.classList.add('visible'); });

@@ -46,8 +46,13 @@ The choice is saved in `localStorage` and in the `?lang=` URL parameter. To chan
 | Website code (HTML, CSS, JS) | MIT, see LICENSE |
 | Text and portrait photo | All rights reserved by the owner |
 | Fonts | System fonts only, nothing downloaded |
-| Icons | Unicode emoji (rendered by the visitor's system) |
+| Icons | Original inline SVG drawn for this project (simple outline shapes) |
 | Libraries / CSS frameworks | None |
+
+## Design
+
+Bento-dashboard style (sidebar, rounded cards, gradient cards, dot-matrix numerals) inspired by a dashboard screenshot
+supplied by the owner. Nothing was copied from it. See `docs/T3b_Visual_Design_Analysis.md`.
 
 ## Privacy
 

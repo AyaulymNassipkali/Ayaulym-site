@@ -65,5 +65,8 @@ no JavaScript shows a trilingual notice; wrong URL shows `404.html`.
 
 ## 5. Reuse and licensing
 
-No external libraries, frameworks, fonts or images are used. Code is original (MIT, see `LICENSE`). Icons are Unicode emoji drawn
-by the visitor's system. The only external item is the portrait, which is the owner's own photo.
+No external libraries, frameworks, fonts or images are used. Code is original (MIT, see `LICENSE`). Icons are original inline SVG shapes. The only external item is the portrait, which is the owner's own photo.
+
+## 6. Visual design
+
+The final layout (sidebar + bento grid, gradient cards, dot-matrix numerals) is analysed in `T3b_Visual_Design_Analysis.md`. The wireframes in `diagrams/wireframes.png` show the final structure.
